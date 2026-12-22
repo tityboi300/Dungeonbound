@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+<title>Dungeonbound</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header class="top"><div><h1>⚔ DUNGEONBOUND</h1><p>THE FORGOTTEN DEPTHS · DESKTOP EDITION</p></div><div id="floorBadge">FLOOR 1</div></header>
+  <section id="home" class="panel">
+    <h2>The dungeon awaits.</h2>
+    <p>Choose a class and begin a new run, or continue from your persistent save.</p>
+    <div class="classes">
+      <button data-class="Warrior" class="selected">⚔ Warrior <small>Durable melee fighter</small></button>
+      <button data-class="Rogue">🗡 Rogue <small>Critical strikes</small></button>
+      <button data-class="Mage">🔮 Mage <small>Powerful arcane attacks</small></button>
+      <button data-class="Ranger">🏹 Ranger <small>Ranged abilities</small></button>
+      <button data-class="Paladin">🛡 Paladin <small>Holy defender</small></button>
+      <button data-class="Necromancer">☠ Necromancer <small>Soul magic</small></button>
+    </div>
+    <div class="home-actions"><button id="newRun" class="primary">Start New Run</button><button id="continueRun">Continue Saved Game</button></div>
+    <p id="saveStatus" class="muted">Save files are stored separately from the installation and survive game updates.</p>
+  </section>
+  <section id="game" class="hidden">
+    <section class="stats">
+      <div class="panel"><label>HEALTH</label><b id="hp">—</b><div class="bar"><div id="hpbar"></div></div></div>
+      <div class="panel"><label>EXPERIENCE</label><b id="xp">—</b><small id="level">Level 1</small></div>
+      <div class="panel"><label>GOLD</label><b id="gold">—</b></div>
+      <div class="panel"><label>CLASS</label><b id="className">—</b><small id="combatStats">—</small></div>
+    </section>
+    <section class="panel">
+      <div class="section-title"><b>DUNGEON EXPLORATION</b><span id="depth">LEVEL 01</span></div>
+      <canvas id="world" width="640" height="440"></canvas>
+      <div class="legend">🟩 You · 🟥 Enemy · 🟨 Treasure · 🟡 Stairs</div>
+    </section>
+    <section class="controls">
+      <div class="panel">
+        <b>MOVEMENT</b>
+        <div class="dpad">
+          <span></span><button data-move="0,-1">▲</button><span></span>
+          <button data-move="-1,0">◀</button><button disabled>●</button><button data-move="1,0">▶</button>
+          <span></span><button data-move="0,1">▼</button><span></span>
+        </div>
+        <small>WASD / Arrow keys</small>
+      </div>
+      <div class="panel">
+        <b>ACTIONS</b>
+        <div class="action-grid">
+          <button id="wait">⌛ Wait</button><button id="potion">🧪 Potion (<span id="pots">0</span>)</button>
+          <button id="attack">⚔ Attack</button><button id="ability">✨ Ability</button>
+          <button id="interact" class="wide">🔍 Interact / Descend</button>
+        </div>
+        <small>Space: wait · E: interact · F: ability</small>
+      </div>
+    </section>
+    <section class="panel">
+      <nav class="tabs"><button class="tab selected" data-tab="inventory">Inventory</button><button class="tab" data-tab="equipment">Equipment</button><button class="tab" data-tab="character">Character</button></nav>
+      <div id="inventory" class="tab-content"></div><div id="equipment" class="tab-content hidden"></div><div id="character" class="tab-content hidden"></div>
+    </section>
+    <section class="panel"><div class="section-title"><b>ADVENTURE LOG</b><button id="saveNow">Save Now</button></div><div id="log"></div></section>
+  </section>
+  <section id="dead" class="panel hidden center"><div class="skull">💀</div><h2>You have fallen.</h2><p id="deathSummary"></p><p>Permadeath has ended this run. Your next adventure begins anew.</p><button id="returnHome" class="primary">Return to Main Menu</button></section>
+  <footer>Dungeonbound Desktop · Local single-player game · No account or internet connection required</footer>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
