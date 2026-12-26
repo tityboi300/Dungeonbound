@@ -9,61 +9,193 @@
 </head>
 <body>
 <main id="app">
-  <header class="top"><div><h1>⚔ DUNGEONBOUND</h1><p>THE FORGOTTEN DEPTHS · DESKTOP EDITION</p></div><div id="floorBadge">FLOOR 1</div></header>
+
+  <header class="top">
+    <div>
+      <h1>⚔ DUNGEONBOUND</h1>
+      <p>THE FORGOTTEN DEPTHS · DESKTOP EDITION</p>
+    </div>
+    <div id="floorBadge">FLOOR 1</div>
+  </header>
+
   <section id="home" class="panel">
     <h2>The dungeon awaits.</h2>
-    <p>Choose a class and begin a new run, or continue from your persistent save.</p>
-    <div class="classes">
-      <button data-class="Warrior" class="selected">⚔ Warrior <small>Durable melee fighter</small></button>
-      <button data-class="Rogue">🗡 Rogue <small>Critical strikes</small></button>
-      <button data-class="Mage">🔮 Mage <small>Powerful arcane attacks</small></button>
-      <button data-class="Ranger">🏹 Ranger <small>Ranged abilities</small></button>
-      <button data-class="Paladin">🛡 Paladin <small>Holy defender</small></button>
-      <button data-class="Necromancer">☠ Necromancer <small>Soul magic</small></button>
+    <p>Choose your class and descend into the forgotten depths.</p>
+    <div class="classes" id="classSelection"></div>
+    <div class="home-actions">
+      <button id="newRun" class="primary">Start New Run</button>
+      <button id="continueRun">Continue Saved Game</button>
     </div>
-    <div class="home-actions"><button id="newRun" class="primary">Start New Run</button><button id="continueRun">Continue Saved Game</button></div>
-    <p id="saveStatus" class="muted">Save files are stored separately from the installation and survive game updates.</p>
+    <p id="saveStatus" class="muted">Save files are stored separately from the installation.</p>
   </section>
+
   <section id="game" class="hidden">
-    <section class="stats">
-      <div class="panel"><label>HEALTH</label><b id="hp">—</b><div class="bar"><div id="hpbar"></div></div></div>
-      <div class="panel"><label>EXPERIENCE</label><b id="xp">—</b><small id="level">Level 1</small></div>
-      <div class="panel"><label>GOLD</label><b id="gold">—</b></div>
-      <div class="panel"><label>CLASS</label><b id="className">—</b><small id="combatStats">—</small></div>
-    </section>
-    <section class="panel">
-      <div class="section-title"><b>DUNGEON EXPLORATION</b><span id="depth">LEVEL 01</span></div>
-      <canvas id="world" width="640" height="440"></canvas>
-      <div class="legend">🟩 You · 🟥 Enemy · 🟨 Treasure · 🟡 Stairs</div>
-    </section>
-    <section class="controls">
-      <div class="panel">
-        <b>MOVEMENT</b>
-        <div class="dpad">
-          <span></span><button data-move="0,-1">▲</button><span></span>
-          <button data-move="-1,0">◀</button><button disabled>●</button><button data-move="1,0">▶</button>
-          <span></span><button data-move="0,1">▼</button><span></span>
-        </div>
-        <small>WASD / Arrow keys</small>
+
+    <section class="game-layout">
+
+      <div class="dungeon-column">
+        <section class="panel dungeon-panel">
+          <div class="section-title">
+            <b>⚔ DUNGEON EXPLORATION</b>
+            <span id="depth">LEVEL 01</span>
+          </div>
+          <canvas id="world" width="420" height="300"></canvas>
+          <div id="bossHud" class="boss-hud hidden">
+            <div class="boss-hud-heading">
+              <b id="bossName">DUNGEON OVERLORD</b>
+              <span id="bossHealth">0 / 0 HP</span>
+            </div>
+            <div class="boss-health-track">
+              <div id="bossHealthBar"></div>
+            </div>
+          </div>
+          <div id="combatTarget" class="combat-target" aria-live="polite">Choose a target</div>
+          <div class="legend">🟩 You · 🟥 Enemy · 🟨 Treasure · 🟡 Stairs · ◇ Hazards · ✧ Encounters</div>
+        </section>
+
+        <section class="controls">
+          <div class="panel combat-log-panel">
+            <b>COMBAT LOG</b>
+            <div id="log" class="combat-log"></div>
+          </div>
+
+          <div class="panel">
+            <b>ACTIONS</b>
+            <div class="action-grid">
+              <button id="wait">⌛ Wait</button>
+              <button id="potion">🧪 Potion (<span id="pots">0</span>)</button>
+              <button id="attack">⚔ Attack</button>
+              <button id="ability">✨ Ability</button>
+              <button id="interact" class="wide">🔍 Interact / Descend</button>
+            </div>
+            <small>Q / click: attack · F: ability · T: target · R: potion · E: interact · Space: wait</small>
+          </div>
+        </section>
       </div>
-      <div class="panel">
-        <b>ACTIONS</b>
-        <div class="action-grid">
-          <button id="wait">⌛ Wait</button><button id="potion">🧪 Potion (<span id="pots">0</span>)</button>
-          <button id="attack">⚔ Attack</button><button id="ability">✨ Ability</button>
-          <button id="interact" class="wide">🔍 Interact / Descend</button>
+
+      <aside class="panel side-panel">
+        <div class="sidebar-heading">
+          <span>✦ ADVENTURER</span>
+          <span class="ruby">◆</span>
         </div>
-        <small>Space: wait · E: interact · F: ability</small>
-      </div>
+
+        <section id="adventurerStatus" class="adventurer-status">
+          <div class="status-identity">
+            <div class="status-emblem">⚔</div>
+            <div>
+              <strong id="statusClass">ADVENTURER</strong>
+              <small id="statusLevel">LEVEL 1 · FLOOR 1</small>
+            </div>
+          </div>
+          <div class="status-section">
+            <div class="status-label-row"><span>HEALTH</span><strong id="statusHP">— / —</strong></div>
+            <div class="status-health-track"><div id="statusHealthBar"></div></div>
+          </div>
+          <div class="status-section">
+            <div class="status-label-row"><span>STATUS EFFECTS</span></div>
+            <div id="statusEffects" class="status-effects"><span class="status-none">No active effects</span></div>
+          </div>
+          <div class="status-section">
+            <div class="status-label-row"><span>COMBAT ATTRIBUTES</span></div>
+            <div class="status-attributes">
+              <div><span>ATTACK</span><strong id="statusAttack">—</strong></div>
+              <div><span>DEFENSE</span><strong id="statusDefense">—</strong></div>
+              <div><span>CRITICAL</span><strong id="statusCritical">—</strong></div>
+              <div><span>DODGE</span><strong id="statusDodge">—</strong></div>
+              <div><span>LIFE STEAL</span><strong id="statusVampirism">—</strong></div>
+              <div><span>ACCURACY</span><strong id="statusAccuracy">—</strong></div>
+              <div><span>GOLD</span><strong id="statusGold">—</strong></div>
+            </div>
+          </div>
+          <div class="status-resources">
+            <span>EXPERIENCE <strong id="statusXP">—</strong></span>
+            <span>POTIONS <strong id="statusPotions">—</strong></span>
+          </div>
+          <div class="status-ability">
+            <span id="statusAbilityName">CLASS ABILITY</span>
+            <strong id="statusAbility">—</strong>
+            <small id="classPassive" class="class-passive"></small>
+          </div>
+        </section>
+
+        <nav class="tabs">
+          <button class="tab selected" data-tab="gear">⚔ GEAR</button>
+          <button class="tab" data-tab="characterGroup">✦ CHARACTER</button>
+          <button class="tab" data-tab="journal">📖 JOURNAL</button>
+        </nav>
+
+        <div class="tab-content" id="gear">
+          <section class="tab-pane" id="inventory"></section>
+          <section class="tab-pane" id="equipment"></section>
+        </div>
+        <div class="tab-content hidden" id="characterGroup">
+          <nav class="subtabs">
+            <button class="subtab selected" data-subtab="character">STATS</button>
+            <button class="subtab" data-subtab="build">BUILD</button>
+            <button class="subtab" data-subtab="abilities">ABILITIES</button>
+          </nav>
+          <section class="tab-pane" id="character"></section>
+          <section class="tab-pane hidden" id="build"></section>
+          <section class="tab-pane hidden" id="abilities"></section>
+        </div>
+        <div class="tab-content hidden" id="journal">
+          <nav class="subtabs">
+            <button class="subtab selected" data-subtab="bestiary">BESTIARY</button>
+            <button class="subtab" data-subtab="hazardGuide">HAZARDS</button>
+            <button class="subtab" data-subtab="explorationGuide">EXPLORE</button>
+          </nav>
+          <section class="tab-pane" id="bestiary"></section>
+          <section class="tab-pane hidden" id="hazardGuide"></section>
+          <section class="tab-pane hidden" id="explorationGuide"></section>
+        </div>
+
+        <div class="sidebar-footer">
+          <button id="saveNow">✦ Save Game</button>
+        </div>
+      </aside>
+
     </section>
-    <section class="panel">
-      <nav class="tabs"><button class="tab selected" data-tab="inventory">Inventory</button><button class="tab" data-tab="equipment">Equipment</button><button class="tab" data-tab="character">Character</button></nav>
-      <div id="inventory" class="tab-content"></div><div id="equipment" class="tab-content hidden"></div><div id="character" class="tab-content hidden"></div>
-    </section>
-    <section class="panel"><div class="section-title"><b>ADVENTURE LOG</b><button id="saveNow">Save Now</button></div><div id="log"></div></section>
   </section>
-  <section id="dead" class="panel hidden center"><div class="skull">💀</div><h2>You have fallen.</h2><p id="deathSummary"></p><p>Permadeath has ended this run. Your next adventure begins anew.</p><button id="returnHome" class="primary">Return to Main Menu</button></section>
+
+  <section id="explorationOverlay" class="level-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="explorationTitle">
+    <div class="level-card exploration-card">
+      <header class="exploration-header">
+        <div><p class="level-kicker">THE DUNGEON HOLDS SECRETS</p><h2 id="explorationTitle"></h2></div>
+        <button id="explorationClose" aria-label="Leave encounter">Leave · Esc</button>
+      </header>
+      <div id="explorationFunds" class="exploration-funds"></div>
+      <p id="explorationIntro"></p>
+      <div id="explorationOptions"></div>
+      <small>Trading pauses exploration. Resolving shrines and encounters advances a turn, including active status effects. Unchosen opportunities remain until you descend.</small>
+    </div>
+  </section>
+  <section id="levelUp" class="level-overlay hidden">
+    <div class="level-card">
+      <div class="ruby">◆</div>
+      <p class="level-kicker">YOUR POWER GROWS</p>
+      <h2>LEVEL UP!</h2>
+      <p>Choose an upgrade for your adventurer.</p>
+      <div class="level-layout">
+        <div class="upgrade-options" id="upgradeOptions"></div>
+        <aside class="level-stats">
+          <h3>✦ ADVENTURER RECORD</h3>
+          <p id="levelStats"></p>
+        </aside>
+      </div>
+      <small>Your adventure pauses until you choose.</small>
+    </div>
+  </section>
+
+  <section id="dead" class="panel hidden center">
+    <div class="skull">💀</div>
+    <h2>You have fallen.</h2>
+    <p id="deathSummary"></p>
+    <p>Permadeath has ended this run. Your next adventure begins anew.</p>
+    <button id="returnHome" class="primary">Return to Main Menu</button>
+  </section>
+
   <footer>Dungeonbound Desktop · Local single-player game · No account or internet connection required</footer>
+
 </main>
 <script src="game.js"></script>
 </body>

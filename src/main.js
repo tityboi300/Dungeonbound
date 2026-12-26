@@ -20,6 +20,39 @@ function createWindow() {
       sandbox: true
     }
   });
+  let allowClose = false;
+  let shutdownRequested = false;
+
+  const handleShutdownReady = (event) => {
+    if (event.sender !== win.webContents) return;
+    allowClose = true;
+    win.close();
+  };
+
+  ipcMain.on('app:shutdown-ready', handleShutdownReady);
+
+  const handleShutdownFailed = (event) => {
+    if (event.sender !== win.webContents) return;
+    shutdownRequested = false;
+  };
+
+  ipcMain.on('app:shutdown-failed', handleShutdownFailed);
+
+  win.on('close', (event) => {
+    if (allowClose) return;
+    event.preventDefault();
+
+    if (!shutdownRequested) {
+      shutdownRequested = true;
+      win.webContents.send('app:shutdown-request');
+    }
+  });
+
+  win.on('closed', () => {
+    ipcMain.removeListener('app:shutdown-ready', handleShutdownReady);
+    ipcMain.removeListener('app:shutdown-failed', handleShutdownFailed);
+  });
+
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 
